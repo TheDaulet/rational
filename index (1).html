@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рациональные числа — тренажёр</title>
+<style>
+:root{--bg:#f6f8fb;--grid:#d3e2f3;--card:#fff;--ink:#1b2a4a;--mut:#5d6b88;--ac:#2a5bd7;--acx:#fff;--ok:#1f8a5b;--bad:#d6453d;--bd:#b9cbe3}
+@media(prefers-color-scheme:dark){:root{--bg:#10192e;--grid:#1b2a48;--card:#17233f;--ink:#e8eefc;--mut:#98a7c9;--ac:#7fa2ff;--acx:#10192e;--ok:#4cd39a;--bad:#ff7b72;--bd:#2f4470}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;padding:16px}
+.app{max-width:560px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+h1{font:700 26px/1.15 Georgia,"Times New Roman",serif;margin:0}
+.sub{color:var(--mut);margin:4px 0 0;font-size:14px}
+.lang button{padding:6px 10px;font-size:13px;border:1px solid var(--bd);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer}
+.lang button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.card{background:var(--card);border:1.5px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:12px}
+fieldset{border:0;padding:0;margin:0 0 14px}
+legend{font-weight:600;margin-bottom:6px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip input{position:absolute;opacity:0}
+.chip span{display:inline-block;padding:8px 14px;border:1.5px solid var(--bd);border-radius:999px;cursor:pointer;user-select:none}
+.chip input:checked+span{background:var(--ac);border-color:var(--ac);color:var(--acx)}
+.chip input:focus-visible+span,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+select{width:100%;padding:10px;font:inherit;border:1.5px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:inherit;cursor:pointer}
+.main{width:100%;padding:13px;font-weight:700;border:0;border-radius:8px;background:var(--ac);color:var(--acx)}
+.ghost{padding:13px 16px;border:1.5px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink)}
+.row{display:flex;gap:8px}
+.err{color:var(--bad);margin:8px 0 0;min-height:1.2em}
+.bar{display:flex;justify-content:space-between;font-weight:600;margin-bottom:10px}
+.stats{display:flex;gap:16px;color:var(--mut);font-size:14px;margin-bottom:10px}
+.stats b{color:var(--ink)}
+.q{font:600 clamp(28px,8vw,40px)/1.6 Georgia,"Times New Roman",serif;text-align:center;padding:22px 8px;overflow-x:auto;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 3px;font-size:.8em}
+.fr b{font-weight:600;padding:0 4px;border-bottom:2px solid currentColor}
+.fr i{font-style:normal;padding:0 4px}
+#inp{width:100%;padding:14px;font:600 24px Georgia,serif;text-align:center;border:1.5px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink)}
+.keys{display:flex;gap:8px;margin:8px 0}
+.keys button{flex:1;padding:10px;font-size:20px;border:1.5px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{padding:16px 8px;font:600 24px Georgia,serif;border:1.5px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink)}
+.opts button.ok{border-color:var(--ok);background:var(--ok);color:#fff}
+.opts button.no{border-color:var(--bad);background:var(--bad);color:#fff}
+#fb{min-height:3em;padding:10px 2px;font-weight:600}
+#fb.ok{color:var(--ok)}#fb.no{color:var(--bad)}
+.big{font:700 48px/1.1 Georgia,serif;text-align:center}
+.meta{text-align:center;color:var(--mut);margin:6px 0}
+.mis{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.mis li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--bd);font-family:Georgia,serif;font-size:18px}
+.mis small{display:block;color:var(--bad);font:13px system-ui}
+.mis .a{color:var(--ok);font-weight:700;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div><h1 data-t="title"></h1><p class="sub" data-t="sub"></p></div>
+  <div class="lang"><button data-l="ru">RU</button> <button data-l="kk">ҚАЗ</button></div>
+</header>
+
+<section id="menu" class="card">
+  <fieldset><legend data-t="ops"></legend><div class="chips">
+    <label class="chip"><input type="checkbox" name="op" value="add" checked><span data-t="add"></span></label>
+    <label class="chip"><input type="checkbox" name="op" value="sub" checked><span data-t="sub_"></span></label>
+    <label class="chip"><input type="checkbox" name="op" value="mul" checked><span data-t="mul"></span></label>
+    <label class="chip"><input type="checkbox" name="op" value="div"><span data-t="div"></span></label>
+  </div></fieldset>
+  <fieldset><legend data-t="types"></legend><div class="chips">
+    <label class="chip"><input type="checkbox" name="kind" value="int" checked><span data-t="int"></span></label>
+    <label class="chip"><input type="checkbox" name="kind" value="dec"><span data-t="dec"></span></label>
+    <label class="chip"><input type="checkbox" name="kind" value="frac"><span data-t="frac"></span></label>
+  </div></fieldset>
+  <div class="two">
+    <fieldset><legend data-t="level"></legend><select id="lv">
+      <option value="easy" data-t="easy"></option><option value="med" data-t="med" selected></option><option value="hard" data-t="hard"></option></select></fieldset>
+    <fieldset><legend data-t="answer"></legend><select id="am">
+      <option value="type" data-t="type"></option><option value="choose" data-t="choose"></option></select></fieldset>
+  </div>
+  <fieldset><legend data-t="mode"></legend><select id="md">
+    <option value="t60" data-t="t60"></option><option value="t120" data-t="t120"></option>
+    <option value="c10" data-t="c10"></option><option value="c20" data-t="c20"></option>
+    <option value="inf" data-t="inf"></option><option value="lives" data-t="lives"></option></select></fieldset>
+  <button class="main" id="start" data-t="start"></button>
+  <p class="err" id="menuErr"></p>
+</section>
+
+<section id="game" hidden>
+  <div class="bar"><span id="prog"></span><span id="timer"></span><span id="hearts"></span></div>
+  <div class="stats"><span>✓ <b id="sc">0</b></span><span>✗ <b id="er">0</b></span><span><span data-t="streak"></span>: <b id="sk">0</b></span></div>
+  <div class="card q" id="qt"></div>
+  <div id="typebox">
+    <input id="inp" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="keys"><button type="button" data-k="−">−</button><button type="button" data-k="/">/</button><button type="button" data-k=",">,</button></div>
+  </div>
+  <div id="opts" class="opts" hidden></div>
+  <div id="fb" aria-live="polite"></div>
+  <div class="row"><button class="main" id="go"></button><button class="ghost" id="skip" data-t="skip"></button></div>
+</section>
+
+<section id="res" hidden>
+  <div class="card">
+    <div class="big" id="rbig"></div>
+    <p class="meta" id="rmeta"></p><p class="meta" id="rbest"></p>
+  </div>
+  <div class="card" id="mbox"><b data-t="mistakes"></b><ul class="mis" id="mlist"></ul></div>
+  <div class="row"><button class="main" id="again" data-t="again"></button><button class="ghost" id="tomenu" data-t="menu"></button></div>
+  <div class="row" style="margin-top:8px"><button class="ghost" id="copy" style="width:100%" data-t="copy"></button></div>
+</section>
+</div>
+
+<script>
+const T={
+ru:{title:"Рациональные числа",sub:"Тренажёр: действия с числами разных знаков",ops:"Действия",add:"Сложение",sub_:"Вычитание",mul:"Умножение",div:"Деление",types:"Числа",int:"Целые",dec:"Десятичные",frac:"Обыкновенные дроби",level:"Сложность",easy:"Лёгкая",med:"Средняя",hard:"Сложная",answer:"Ответ",type:"Вводить",choose:"Выбирать",mode:"Режим",t60:"На время: 60 с",t120:"На время: 120 с",c10:"10 заданий",c20:"20 заданий",inf:"Бесконечно",lives:"3 жизни",start:"Начать",check:"Проверить",next:"Далее",skip:"Пропустить",ok:"Верно!",no:"Неверно. Правильный ответ: ",streak:"Серия",mistakes:"Ошибки",again:"Ещё раз",menu:"В меню",copy:"Скопировать результат",copied:"Скопировано!",best:"Лучший результат",time:"Время",your:"Твой ответ",empty:"пусто",need:"Выберите хотя бы одно действие и один вид чисел.",hint:"Введите число, например −3, 0,5 или −3/4.",none:"Ошибок нет — отлично!",ph:"Ответ"},
+kk:{title:"Рационал сандар",sub:"Тренажер: таңбалары әр түрлі сандармен амалдар",ops:"Амалдар",add:"Қосу",sub_:"Азайту",mul:"Көбейту",div:"Бөлу",types:"Сандар",int:"Бүтін",dec:"Ондық бөлшектер",frac:"Жай бөлшектер",level:"Күрделілік",easy:"Жеңіл",med:"Орташа",hard:"Қиын",answer:"Жауап",type:"Жазу",choose:"Таңдау",mode:"Режим",t60:"Уақытқа: 60 с",t120:"Уақытқа: 120 с",c10:"10 тапсырма",c20:"20 тапсырма",inf:"Шексіз",lives:"3 өмір",start:"Бастау",check:"Тексеру",next:"Келесі",skip:"Өткізу",ok:"Дұрыс!",no:"Қате. Дұрыс жауап: ",streak:"Қатар",mistakes:"Қателер",again:"Қайтадан",menu:"Мәзірге",copy:"Нәтижені көшіру",copied:"Көшірілді!",best:"Үздік нәтиже",time:"Уақыт",your:"Сенің жауабың",empty:"бос",need:"Кемінде бір амал мен бір сан түрін таңдаңыз.",hint:"Сан енгізіңіз, мысалы −3, 0,5 немесе −3/4.",none:"Қате жоқ — тамаша!",ph:"Жауап"}};
+const $=id=>document.getElementById(id);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let lang=ls.get('lang')||'ru';
+function setLang(l){lang=l;ls.set('lang',l);document.documentElement.lang=l;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[l][e.dataset.t]);
+  document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+  $('inp').placeholder=T[l].ph;document.title=T[l].title;
+  if(S&&!$('game').hidden)$('go').textContent=T[l][S.answered?'next':'check'];}
+const tr=k=>T[lang][k];
+
+// ---- fractions ----
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function mk(n,d){if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;return{n:n/g,d:d/g}}
+const F={add:(a,b)=>mk(a.n*b.d+b.n*a.d,a.d*b.d),sub:(a,b)=>mk(a.n*b.d-b.n*a.d,a.d*b.d),mul:(a,b)=>mk(a.n*b.n,a.d*b.d),div:(a,b)=>mk(a.n*b.d,a.d*b.n)};
+const eq=(a,b)=>a.n===b.n&&a.d===b.d, neg=a=>mk(-a.n,a.d);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), sg=()=>Math.random()<.5?-1:1, pick=a=>a[R(0,a.length-1)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function fmt(f,kind){
+  const n=Math.abs(f.n);let s;
+  if(f.d===1)s=''+n;
+  else if(kind==='frac')s=`<span class="fr"><b>${n}</b><i>${f.d}</i></span>`;
+  else s=String(parseFloat((n/f.d).toFixed(2))).replace('.',',');
+  return (f.n<0?'−':'')+s;
+}
+function parse(s){
+  s=s.replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(',','.');
+  let m=s.match(/^(-?\d{1,6})\/(-?\d{1,6})$/);
+  if(m)return +m[2]===0?null:mk(+m[1],+m[2]);
+  m=s.match(/^(-?)(\d{1,6})(?:\.(\d{1,6}))?$/);
+  if(m){const f=m[3]||'';return mk((m[1]?-1:1)*(+(m[2]+f)),Math.pow(10,f.length))}
+  return null;
+}
+
+// ---- task generation ----
+const LV={easy:{i:9,m:9,d:5,q:5},med:{i:20,m:12,d:10,q:9},hard:{i:50,m:15,d:30,q:12}};
+const SYM={add:'+',sub:'−',mul:'×',div:'÷'};
+function gen(ops,kinds,lv){
+  const L=LV[lv],op=pick(ops),kind=pick(kinds);let a,b;
+  if(kind==='int'){
+    if(op==='add'||op==='sub'){a=mk(sg()*R(1,L.i),1);b=mk(sg()*R(1,L.i),1)}
+    else if(op==='mul'){a=mk(sg()*R(2,L.m),1);b=mk(sg()*R(2,L.m),1)}
+    else{const y=sg()*R(2,L.m),q=sg()*R(1,L.m);a=mk(y*q,1);b=mk(y,1)}
+  }else if(kind==='dec'){
+    const t=()=>{let x;do{x=R(1,L.d*10)}while(x%10===0);return sg()*x};
+    if(op==='add'||op==='sub'){a=mk(t(),10);b=mk(t(),10)}
+    else if(op==='mul'){
+      if(lv==='hard'){a=mk(t(),10);b=mk(sg()*R(2,30),10)}
+      else{a=mk(t(),10);b=mk(sg()*R(2,9),1);if(Math.random()<.5)[a,b]=[b,a]}
+    }else{const y=sg()*R(2,9),q=t();a=mk(y*q,10);b=mk(y,1)}
+  }else{
+    const f=()=>{const q=R(2,L.q);return mk(sg()*R(1,q-1),q)};a=f();b=f();
+  }
+  const bs=fmt(b,kind);
+  return{op,kind,a,b,ans:F[op](a,b),
+    html:`${fmt(a,kind)} ${SYM[op]} ${b.n<0?'('+bs+')':bs} = ?`};
+}
+function choices(q){
+  const st=q.kind==='frac'?mk(1,q.ans.d):q.kind==='dec'?mk(1,10):mk(1,1),s2=F.add(st,st);
+  const c=shuffle([neg(q.ans),F.add(q.ans,st),F.sub(q.ans,st),F.add(neg(q.ans),st),F.add(q.ans,s2),F.sub(q.ans,s2)]);
+  const out=[];
+  for(const x of c)if(!eq(x,q.ans)&&!out.some(y=>eq(x,y)))out.push(x);
+  let k=2;
+  while(out.length<3){k++;const x=F.add(q.ans,F.mul(st,mk(k,1)));if(!out.some(y=>eq(x,y)))out.push(x)}
+  return shuffle([q.ans,...out.slice(0,3)]);
+}
+
+// ---- game ----
+const MODES={t60:{t:60},t120:{t:120},c10:{n:10},c20:{n:20},inf:{},lives:{l:3}};
+let S=null,timerId=null;
+const fmtT=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const show=id=>['menu','game','res'].forEach(x=>$(x).hidden=x!==id);
+
+function start(){
+  const ops=[...document.querySelectorAll('[name=op]:checked')].map(e=>e.value);
+  const kinds=[...document.querySelectorAll('[name=kind]:checked')].map(e=>e.value);
+  if(!ops.length||!kinds.length){$('menuErr').textContent=tr('need');return}
+  $('menuErr').textContent='';
+  const mk_=$('md').value;
+  S={ops,kinds,lv:$('lv').value,choose:$('am').value==='choose',mk:mk_,m:MODES[mk_],
+     ok:0,bad:0,done:0,streak:0,lives:3,t0:Date.now(),miss:[],q:null,answered:false,id:0};
+  show('game');
+  clearInterval(timerId);timerId=setInterval(tick,250);
+  next();
+}
+function tick(){
+  const el=(Date.now()-S.t0)/1000;
+  if(S.m.t){const left=Math.max(0,S.m.t-el);$('timer').textContent='⏱ '+Math.ceil(left)+' с';if(left<=0)finish()}
+  else $('timer').textContent='⏱ '+fmtT(el);
+}
+function stats(){
+  $('sc').textContent=S.ok;$('er').textContent=S.bad;$('sk').textContent=S.streak;
+  $('prog').textContent=S.m.n?`${S.done}/${S.m.n}`:'';
+  $('hearts').textContent=S.m.l?'♥'.repeat(S.lives)+'♡'.repeat(3-S.lives):'';
+}
+function next(){
+  if((S.m.n&&S.done>=S.m.n)||(S.m.l&&S.lives<=0))return finish();
+  let q,tries=0;
+  do{q=gen(S.ops,S.kinds,S.lv)}while(S.q&&q.html===S.q.html&&++tries<6);
+  S.q=q;S.answered=false;S.id++;
+  $('qt').innerHTML=q.html;$('fb').textContent='';$('fb').className='';
+  $('go').textContent=tr('check');$('skip').hidden=false;
+  $('typebox').hidden=S.choose;$('opts').hidden=!S.choose;
+  $('go').hidden=S.choose;
+  if(S.choose){
+    $('opts').innerHTML='';
+    choices(q).forEach(c=>{const b=document.createElement('button');b._v=c;b.innerHTML=fmt(c,q.kind);b.onclick=()=>answer(c,b,fmt(c,q.kind));$('opts').appendChild(b)});
+  }else{$('inp').value='';$('inp').disabled=false;$('inp').focus()}
+  stats();tick();
+}
+function submit(){
+  if(S.answered)return;
+  const raw=$('inp').value,v=parse(raw);
+  if(!v){$('fb').className='no';$('fb').textContent=tr('hint');$('inp').focus();return}
+  answer(v,null,esc(raw.trim()));
+}
+function answer(v,btn,shown){
+  if(S.answered)return;
+  S.answered=true;S.done++;
+  const q=S.q,ok=v&&eq(v,q.ans),id=S.id;
+  if(ok){S.ok++;S.streak++}else{S.bad++;S.streak=0;if(S.m.l)S.lives--;
+    S.miss.push({q:q.html.replace(' = ?',''),given:shown,ans:fmt(q.ans,q.kind)})}
+  $('fb').className=ok?'ok':'no';
+  $('fb').innerHTML=ok?'✓ '+tr('ok'):'✗ '+tr('no')+`<span style="font-family:Georgia,serif;font-size:1.2em">${fmt(q.ans,q.kind)}</span>`;
+  $('inp').disabled=true;$('skip').hidden=true;
+  if(S.choose){
+    [...$('opts').children].forEach(b=>b.disabled=true);
+    if(btn)btn.classList.add(ok?'ok':'no');
+    if(!ok)[...$('opts').children].forEach(b=>{if(eq(b._v,q.ans))b.classList.add('ok')});
+  }
+  stats();
+  if(ok){setTimeout(()=>{if(S&&S.id===id&&S.answered&&!$('game').hidden)next()},650)}
+  else{$('go').hidden=false;$('go').textContent=tr('next')}
+}
+function act(){if(S.answered)next();else if(!S.choose)submit()}
+function finish(){
+  clearInterval(timerId);
+  const el=(Date.now()-S.t0)/1000,t=S.m.t?S.m.t:el,tot=S.done,pct=tot?Math.round(S.ok/tot*100):0;
+  $('rbig').textContent=`${S.ok} / ${tot}`;
+  $('rmeta').textContent=`${pct}% · ${tr('time')}: ${fmtT(t)}`;
+  const key='best_'+S.mk,prev=JSON.parse(ls.get(key)||'null');
+  let best=prev;
+  if(!prev||S.ok>prev.c||(S.m.n&&S.ok===prev.c&&t<prev.t)){best={c:S.ok,t:Math.round(t)};ls.set(key,JSON.stringify(best))}
+  $('rbest').textContent=`${tr('best')}: ${best.c}`+(S.m.n?` / ${S.m.n} · ${fmtT(best.t)}`:'');
+  const ul=$('mlist');ul.innerHTML='';
+  S.miss.forEach(m=>{const li=document.createElement('li');
+    li.innerHTML=`<span>${m.q}<small>${tr('your')}: ${m.given||tr('empty')}</small></span><span class="a">= ${m.ans}</span>`;ul.appendChild(li)});
+  if(!S.miss.length){const li=document.createElement('li');li.textContent=tr('none');ul.appendChild(li)}
+  S.summary=`${tr('title')}: ${S.ok}/${tot} (${pct}%) · ${$('md').selectedOptions[0].textContent} · ${fmtT(t)}`;
+  show('res');
+}
+
+// ---- events ----
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+$('start').onclick=start;
+$('go').onclick=act;
+$('skip').onclick=()=>answer(null,null,'');
+$('again').onclick=start;
+$('tomenu').onclick=()=>show('menu');
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(S.summary)}catch(e){const t=document.createElement('textarea');t.value=S.summary;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}
+  $('copy').textContent=tr('copied');setTimeout(()=>$('copy').textContent=tr('copy'),1500);
+};
+document.querySelectorAll('.keys button').forEach(b=>{
+  b.onmousedown=e=>e.preventDefault();
+  b.onclick=()=>{if(!$('inp').disabled){$('inp').value+=b.dataset.k;$('inp').focus()}};
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!$('game').hidden){e.preventDefault();act()}
+});
+setLang(lang);
+</script>
+</body>
+</html>
